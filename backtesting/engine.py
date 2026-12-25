@@ -4,7 +4,7 @@ from typing import Dict, Any
 
 
 class HedgeFundStrategy(bt.Strategy):
-    params = (("target_weights", {}),)
+    params: tuple = (("target_weights", {}),)
 
     def next(self):
         weights = self.p.target_weights

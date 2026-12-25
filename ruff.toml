@@ -1,0 +1,3 @@
+# Ruff's long-standing default rules. Without this, each new Ruff release can change what CI checks.
+[lint]
+select = ["E4", "E7", "E9", "F"]

@@ -29,7 +29,7 @@ class AgentConsensusEngine:
 
     def calculate_unified_signal(
         self, agent_outputs: Dict[str, Dict[str, Any]]
-    ) -> Dict[str, float]:
+    ) -> tuple[Dict[str, float], Dict[str, float]]:
         """
         Resolves conflicting agent recommendations into a single Black-Litterman view vector.
         Each agent provides: {"ticker": {"signal": 1 (Bull) / -1 (Bear), "confidence": 0.8}}

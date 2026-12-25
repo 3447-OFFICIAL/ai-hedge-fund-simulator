@@ -22,7 +22,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install ruff black mypy bandit trivy safety pytest pytest-asyncio pytest-cov
+        pip install ruff black mypy bandit pytest pytest-asyncio pytest-cov
         
     - name: Format with Black
       run: black --check .
@@ -31,13 +31,17 @@ jobs:
       run: ruff check .
       
     - name: Type checking with Mypy
-      run: mypy . --ignore-missing-imports
+      run: mypy . --ignore-missing-imports --explicit-package-bases
       
     - name: Security scan (Bandit)
       run: bandit -r . -ll -ii
       
     - name: Dependency vulnerability scan (Safety)
-      run: safety check -r requirements.txt
+      # Safety gets its own environment: it breaks when it shares one with the app's HTTP libraries.
+      run: |
+        python -m venv /tmp/safety
+        /tmp/safety/bin/pip install -q safety
+        /tmp/safety/bin/safety check -r requirements.txt
       
     - name: Run Tests with Coverage
       env:

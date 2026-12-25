@@ -19,7 +19,7 @@ class CostGovernanceManager:
     def _generate_cache_key(self, prompt: str) -> str:
         return f"llm_cache:{hashlib.sha256(prompt.encode()).hexdigest()}"
 
-    def check_semantic_cache(self, prompt: str) -> str:
+    def check_semantic_cache(self, prompt: str) -> str | None:
         """Returns cached LLM output to save money if identical query was made recently."""
         cached = self.redis_client.get(self._generate_cache_key(prompt))
         if cached:

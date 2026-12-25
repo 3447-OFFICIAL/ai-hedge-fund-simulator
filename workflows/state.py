@@ -13,7 +13,7 @@ def update_dict(d1: Dict, d2: Dict) -> Dict:
     return d
 
 
-class AgentState(TypedDict):
+class AgentState(TypedDict, total=False):
     messages: Annotated[Sequence[BaseMessage], operator.add]
     tickers: List[str]
     portfolio_value: float
