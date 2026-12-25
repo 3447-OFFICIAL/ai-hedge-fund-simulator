@@ -29,3 +29,33 @@ class MarketDataProvider:
         except Exception as e:
             print(f"Error fetching current price for {ticker}: {e}")
         return None
+
+
+def main() -> None:
+    """Save prices to CSV for rl/train.py, which runs in a separate environment."""
+    import argparse
+    from datetime import date, timedelta
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument(
+        "--tickers", required=True, help="comma separated, at least two"
+    )
+    parser.add_argument("--years", type=int, default=5)
+    parser.add_argument("--out", default="models/prices.csv")
+    args = parser.parse_args()
+
+    tickers = [t.strip().upper() for t in args.tickers.split(",")]
+    end = date.today()
+    prices = MarketDataProvider().get_historical_data(
+        tickers, str(end - timedelta(days=365 * args.years)), str(end)
+    )
+    if prices.empty or prices["Close"].isna().all().any():
+        raise SystemExit("Price download failed; nothing written")
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    prices.to_csv(args.out)
+    print(f"Wrote {len(prices)} trading days to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

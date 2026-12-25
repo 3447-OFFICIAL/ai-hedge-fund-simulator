@@ -6,14 +6,15 @@ from agents.news.agent import NewsAgent
 from agents.quant.agent import QuantAgent
 from agents.risk.agent import RiskAgent
 from agents.portfolio.agent import PortfolioAgent
+from rl.allocation import load_allocation
 
 
 def start_node(state: AgentState):
-    """Dummy node to fan out to parallel agents."""
-    return {}
+    """Load the RL allocation, then fan out to the parallel analysts."""
+    return {"rl_allocation": load_allocation(state.get("tickers", []))}
 
 
-def create_hedge_fund_graph():
+def create_hedge_fund_graph(checkpointer=None):
     graph = StateGraph(AgentState)
 
     macro_agent = MacroAgent()
@@ -49,4 +50,4 @@ def create_hedge_fund_graph():
     graph.add_edge("risk", "portfolio")
     graph.add_edge("portfolio", END)
 
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)

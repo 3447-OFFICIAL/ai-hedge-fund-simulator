@@ -13,7 +13,7 @@ def update_dict(d1: Dict, d2: Dict) -> Dict:
     return d
 
 
-class AgentState(TypedDict):
+class AgentState(TypedDict, total=False):
     messages: Annotated[Sequence[BaseMessage], operator.add]
     tickers: List[str]
     portfolio_value: float
@@ -25,6 +25,9 @@ class AgentState(TypedDict):
     news_sentiment: Annotated[Dict[str, Any], update_dict]
     quant_factors: Annotated[Dict[str, Any], update_dict]
     risk_limits: Annotated[Dict[str, Any], update_dict]
+
+    # Trained FinRL allocation, or why there is none
+    rl_allocation: Dict[str, Any]
 
     # Final decision
     portfolio_decision: Annotated[Dict[str, Any], update_dict]

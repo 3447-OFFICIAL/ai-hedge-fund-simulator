@@ -1,10 +1,12 @@
 from sqlalchemy import Column, String, Float, JSON, DateTime, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from datetime import datetime
 import os
 import uuid
 
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    pass
 
 
 class AuditLog(Base):
