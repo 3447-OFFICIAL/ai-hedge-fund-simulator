@@ -1,6 +1,5 @@
 import os
 import redis
-import json
 import hashlib
 from fastapi import HTTPException
 

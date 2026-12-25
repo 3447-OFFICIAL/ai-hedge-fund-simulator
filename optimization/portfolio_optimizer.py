@@ -8,7 +8,7 @@ from pypfopt import (
     HRPOpt,
     objective_functions,
 )
-from typing import Dict, Any, List, Tuple
+from typing import Dict
 
 
 class InstitutionalPortfolioOptimizer:
@@ -73,7 +73,7 @@ class InstitutionalPortfolioOptimizer:
         # Optimize using Efficient Frontier based on BL returns and Cov
         ef = EfficientFrontier(bl_returns, bl_cov)
         ef.add_objective(objective_functions.L2_reg, gamma=0.1)  # Reduce concentration
-        raw_weights = ef.max_sharpe(risk_free_rate=self.risk_free_rate)
+        ef.max_sharpe(risk_free_rate=self.risk_free_rate)
 
         cleaned_weights = ef.clean_weights()
         return dict(cleaned_weights)

@@ -4,6 +4,7 @@ from datetime import datetime
 import os
 import uuid
 
+
 class Base(DeclarativeBase):
     pass
 

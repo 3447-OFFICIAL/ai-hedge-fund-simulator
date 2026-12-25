@@ -11,9 +11,7 @@ from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import List
-from datetime import datetime
 import os
-import json
 import asyncio
 
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -34,7 +32,8 @@ app = FastAPI(
 
 # Attach rate limiter
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# slowapi types its handler for RateLimitExceeded only; Starlette expects Exception.
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
 
 # Instrument for Observability
 FastAPIInstrumentor.instrument_app(app)
