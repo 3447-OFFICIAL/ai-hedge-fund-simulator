@@ -83,6 +83,23 @@ Built for the most demanding quantitative environments, the platform includes:
 
 ---
 
+## 🧠 Reinforcement Learning Allocation (FinRL)
+
+A PPO agent trains on FinRL's `PortfolioOptimizationEnv`, is tested on the most recent 20% of dates it never saw, and that test is replayed through Backtrader with commission and slippage. The portfolio agent receives the result next to the other agents, or is told why none is available.
+
+FinRL needs its own environment because its dependencies cannot fetch current Yahoo data:
+
+```bash
+# app environment
+python -m data.market_data --tickers AAPL,MSFT,NVDA
+# second environment: pip install -r requirements-rl.txt
+python -m rl.train --prices models/prices.csv
+```
+
+One short run (10,000 steps, AAPL/MSFT/NVDA, tested on 2025-12-26 to 2026-12-24) returned -1.9% against -0.6% for equal weights. Treat it as a working pipeline, not a strategy with an edge. FinRL's action space also keeps weights close to equal.
+
+---
+
 ## 🚀 Installation & Quick Start
 
 ### Prerequisites
@@ -147,7 +164,7 @@ Once the dashboard is running, you can initiate a simulation:
 - [ ] **Real-time Market Streaming:** WebSocket integration for live order books.
 - [ ] **Multi-Asset Portfolios:** Expansion into Crypto, FX, and Commodities.
 - [ ] **Bloomberg/Alpaca Integration:** Institutional API connections.
-- [ ] **Reinforcement Learning:** Integrating DDPG/PPO strategies via FinRL.
+- [x] **Reinforcement Learning:** PPO portfolio allocation via FinRL.
 
 ---
 

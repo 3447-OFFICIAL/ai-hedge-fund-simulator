@@ -7,6 +7,8 @@ class PortfolioAgent(BaseAgent):
     def run(self, state: AgentState) -> AgentState:
         system_prompt = """You are the Master Portfolio Manager Agent.
 Aggregate outputs from Macro, Technical, News, Quant, and Risk agents.
+A reinforcement-learning allocation may also be given. Weigh it against its out-of-sample result
+and ignore it when its status is "unavailable". Say in your reasoning how you used it.
 Resolve conflicts and optimize portfolio allocation.
 Provide final decisions (Buy/Sell/Hold), position sizes, and a detailed reasoning chain for explainable AI.
 Return ONLY valid JSON."""
@@ -17,6 +19,7 @@ Return ONLY valid JSON."""
             "news": state.get("news_sentiment", {}),
             "quant": state.get("quant_factors", {}),
             "risk": state.get("risk_limits", {}),
+            "reinforcement_learning": state.get("rl_allocation", {}),
         }
 
         user_prompt = f"Inputs: {json.dumps(inputs)}. Determine final allocations."

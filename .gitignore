@@ -52,3 +52,7 @@ redis_data/
 # Logs
 logs/
 *.log
+
+# Written by rl/train.py
+models/rl_allocation.json
+models/prices.csv

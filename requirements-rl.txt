@@ -1,0 +1,16 @@
+# Training only. FinRL's dependencies pin an old websockets, so install this in its own venv.
+finrl==0.3.7
+alpaca-trade-api
+exchange-calendars
+stockstats
+wrds
+gymnasium
+stable-baselines3
+matplotlib
+yfinance<0.2.55
+pandas<3
+backtrader
+shimmy
+pytest
+gym
+quantstats

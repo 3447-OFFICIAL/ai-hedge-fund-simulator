@@ -26,5 +26,8 @@ class AgentState(TypedDict):
     quant_factors: Annotated[Dict[str, Any], update_dict]
     risk_limits: Annotated[Dict[str, Any], update_dict]
 
+    # Trained FinRL allocation, or why there is none
+    rl_allocation: Dict[str, Any]
+
     # Final decision
     portfolio_decision: Annotated[Dict[str, Any], update_dict]

@@ -55,6 +55,7 @@ async def _run_async_graph(tickers: list, portfolio_value: float, task_id: str):
             "task_id": task_id,
             "date": result_state["current_date"],
             "portfolio_decision": result_state["portfolio_decision"],
+            "rl_allocation": result_state["rl_allocation"],
         }
 
 

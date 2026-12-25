@@ -1,8 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 from api.main import app
+from workflows.graph import create_hedge_fund_graph
 import pandas as pd
-from optimization.portfolio_optimizer import PortfolioOptimizer
+from optimization.portfolio_optimizer import InstitutionalPortfolioOptimizer
 
 client = TestClient(app)
 
@@ -10,7 +11,9 @@ client = TestClient(app)
 def test_read_root():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Welcome to the AI Hedge Fund Simulator API"}
+    assert response.json() == {
+        "message": "Welcome to the Enterprise AI Hedge Fund Simulator API"
+    }
 
 
 def test_simulate_unauthorized():
@@ -34,7 +37,7 @@ def test_simulate_authorized_but_invalid_payload():
 
 
 def test_portfolio_optimizer():
-    optimizer = PortfolioOptimizer()
+    optimizer = InstitutionalPortfolioOptimizer()
 
     # Create dummy historical data
     dates = pd.date_range("2023-01-01", periods=10)
@@ -46,12 +49,27 @@ def test_portfolio_optimizer():
         index=dates,
     )
 
-    weights, perf = optimizer.optimize_sharpe_ratio(data)
+    weights = optimizer.optimize_risk_parity(data)
 
-    assert "AAPL" in weights
-    assert "MSFT" in weights
+    assert set(weights) == {"AAPL", "MSFT"}
     assert sum(weights.values()) == pytest.approx(1.0)
 
-    expected_return, volatility, sharpe = perf
-    assert expected_return > 0
-    assert volatility > 0
+
+def test_graph_passes_rl_allocation_to_portfolio_agent(monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_llm(self, system_prompt, user_prompt):
+        if "Master Portfolio Manager" in system_prompt:
+            seen["prompt"] = user_prompt
+        return "{}"
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setenv("RL_ALLOCATION_PATH", str(tmp_path / "none.json"))
+    monkeypatch.setattr("agents.base.BaseAgent.invoke_llm", fake_llm)
+    monkeypatch.setattr(
+        "data.news_scraper.NewsScraper.scrape_yahoo_finance_news", lambda self, t: []
+    )
+    state = create_hedge_fund_graph().invoke({"messages": [], "tickers": ["AAPL"]})
+
+    assert state["rl_allocation"]["status"] == "unavailable"
+    assert '"reinforcement_learning": {"status": "unavailable"' in seen["prompt"]
