@@ -7,6 +7,7 @@ Two environments, because FinRL's dependencies cannot fetch current Yahoo data:
 
 import argparse
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -100,9 +101,22 @@ def train(
         "as_of": dates[-1],
         "tickers": tickers,
         "weights": weights[dates[-1]],
-        "out_of_sample": backtest(prices, tickers, weights),
+        "out_of_sample": backtest(on_dates(prices, dates), tickers, weights),
         "timesteps": timesteps,
     }
+
+
+def on_dates(prices: pd.DataFrame, dates: list) -> pd.DataFrame:
+    """Keep the days the model saw, so the replay covers the same calendar."""
+    return prices[prices.index.strftime("%Y-%m-%d").isin(dates)]
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Readers see the old file or the new one, never a partial write."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(f"{path.name}.tmp")
+    temp.write_text(text, encoding="utf-8")
+    os.replace(temp, path)
 
 
 def to_weights(action, tickers: list) -> dict:
@@ -144,9 +158,7 @@ def main() -> None:
 
     prices = read_prices(args.prices)
     result = train(prices, list(prices["Close"].columns), args.timesteps)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    write_atomic(Path(args.out), json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
 
 

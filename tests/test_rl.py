@@ -82,3 +82,14 @@ def test_finrl_training_end_to_end():
     assert sum(result["weights"].values()) == pytest.approx(1, abs=1e-3)
     assert result["out_of_sample"]["start"] > "2025-07-01"  # only unseen dates
     assert result["out_of_sample"]["final_value"] > 0
+
+
+def test_replay_skips_days_the_model_never_saw():
+    pytest.importorskip("finrl", reason="needs the requirements-rl.txt environment")
+    from rl.train import train
+
+    data = prices()
+    data.loc[data.index[-1], ("Close", "BBB")] = np.nan
+    result = train(data, ["AAA", "BBB"], timesteps=256)["out_of_sample"]
+    assert result["end"] == data.index[-2].strftime("%Y-%m-%d")
+    assert np.isfinite(result["final_value"])
